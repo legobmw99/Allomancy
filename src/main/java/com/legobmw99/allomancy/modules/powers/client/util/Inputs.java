@@ -19,6 +19,7 @@ import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.component.UseEffects;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import org.lwjgl.sdl.SDLMouse;
 
 import javax.annotation.Nullable;
 
@@ -142,13 +143,18 @@ public final class Inputs {
 
         return switch (keybind.getKey().getType()) {
             case KEYBOARD -> InputConstants.isKeyDown(keybind.getKey().getValue());
-            case MOUSE -> switch (keybind.getKey().getValue()) {
-                case InputConstants.MOUSE_BUTTON_LEFT -> Minecraft.getInstance().mouseHandler.isLeftPressed();
-                case InputConstants.MOUSE_BUTTON_MIDDLE -> Minecraft.getInstance().mouseHandler.isMiddlePressed();
-                case InputConstants.MOUSE_BUTTON_RIGHT -> Minecraft.getInstance().mouseHandler.isRightPressed();
-                default -> false;
-            };
+            case MOUSE -> isMouseButtonDown(keybind.getKey().getValue());
         };
+    }
+
+    private static boolean isMouseButtonDown(int mouseButton) {
+        int mask = switch (mouseButton) {
+            case InputConstants.MOUSE_BUTTON_LEFT -> SDLMouse.SDL_BUTTON_LMASK;
+            case InputConstants.MOUSE_BUTTON_MIDDLE -> SDLMouse.SDL_BUTTON_MMASK;
+            case InputConstants.MOUSE_BUTTON_RIGHT -> SDLMouse.SDL_BUTTON_RMASK;
+            default -> 0;
+        };
+        return mask != 0 && (SDLMouse.SDL_GetMouseState(null, null) & mask) != 0;
     }
 
     public static void fakeMovement(ClientInput input) {

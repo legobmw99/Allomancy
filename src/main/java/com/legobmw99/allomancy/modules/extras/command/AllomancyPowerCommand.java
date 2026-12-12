@@ -10,13 +10,12 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.tree.LiteralCommandNode;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionLevel;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 import java.util.Arrays;
@@ -38,10 +37,6 @@ public final class AllomancyPowerCommand {
 
     private AllomancyPowerCommand() {}
 
-    private static Predicate<CommandSourceStack> permissions(PermissionLevel level) {
-        return (player) -> player.permissions().hasPermission(new Permission.HasCommandLevel(level));
-    }
-
     private static Collection<ServerPlayer> sender(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         return Collections.singleton(ctx.getSource().getPlayerOrException());
     }
@@ -55,10 +50,10 @@ public final class AllomancyPowerCommand {
         Allomancy.LOGGER.info("Registering allomancy commands");
         CommandDispatcher<CommandSourceStack> dispatcher = e.getDispatcher();
         LiteralArgumentBuilder<CommandSourceStack> root =
-                Commands.literal("allomancy").requires(permissions(PermissionLevel.ALL));
+                Commands.literal("allomancy").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ALL));
         root.then(Commands
                           .literal("get")
-                          .requires(permissions(PermissionLevel.ALL))
+                          .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ALL))
                           .executes(ctx -> handleMultiPlayer(ctx, sender(ctx), AllomancyPowerCommand::getPowers))
                           .then(Commands
                                         .argument("targets", EntityArgument.players())
@@ -67,9 +62,9 @@ public final class AllomancyPowerCommand {
 
         root.then(Commands
                           .literal("add")
-                          .requires(permissions(PermissionLevel.GAMEMASTERS))
+                          .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                           .then(Commands
-                                        .argument("type", AllomancyPowerType.INSTANCE)
+                                        .argument("type", AllomancyPowerArg.INSTANCE.toBrigadier())
                                         .executes(ctx -> handleMultiPlayer(ctx, sender(ctx),
                                                                            AllomancyPowerCommand::addPower))
                                         .then(Commands
@@ -79,9 +74,9 @@ public final class AllomancyPowerCommand {
 
         root.then(Commands
                           .literal("remove")
-                          .requires(permissions(PermissionLevel.GAMEMASTERS))
+                          .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                           .then(Commands
-                                        .argument("type", AllomancyPowerType.INSTANCE)
+                                        .argument("type", AllomancyPowerArg.INSTANCE.toBrigadier())
                                         .executes(ctx -> handleMultiPlayer(ctx, sender(ctx),
                                                                            AllomancyPowerCommand::removePower))
                                         .then(Commands
@@ -92,7 +87,10 @@ public final class AllomancyPowerCommand {
 
         LiteralCommandNode<CommandSourceStack> command = dispatcher.register(root);
 
-        dispatcher.register(Commands.literal("ap").requires(permissions(PermissionLevel.ALL)).redirect(command));
+        dispatcher.register(Commands
+                                    .literal("ap")
+                                    .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ALL))
+                                    .redirect(command));
     }
 
 

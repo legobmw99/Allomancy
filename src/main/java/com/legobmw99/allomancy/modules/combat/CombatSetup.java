@@ -103,9 +103,9 @@ public final class CombatSetup {
     public static final DeferredHolder<EntityType<?>, EntityType<ProjectileNuggetEntity>> NUGGET_PROJECTILE =
             ENTITIES.registerEntityType("nugget_projectile", ProjectileNuggetEntity::new, MobCategory.MISC,
                                         (builder) -> builder
-                                                .setShouldReceiveVelocityUpdates(true)
-                                                .setUpdateInterval(20)
-                                                .sized(0.25F, 0.25F));
+                                                .updateInterval(20)
+                                                .sized(0.25F, 0.25F)
+                                                .clientTrackingRange(4));
 
     private CombatSetup() {}
 

@@ -16,22 +16,25 @@ import com.legobmw99.allomancy.modules.powers.PowersConfig;
 import com.legobmw99.allomancy.modules.powers.client.network.PowerRequests;
 import com.legobmw99.allomancy.modules.powers.client.util.Inputs;
 import com.legobmw99.allomancy.modules.powers.data.AllomancerAttachment;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.BindGroupLayouts;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
@@ -41,8 +44,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
-import org.jetbrains.annotations.Nullable;
 
+import javax.annotation.Nullable;
 import java.util.Arrays;
 
 public class MetalSelectScreen extends Screen {
@@ -58,6 +61,8 @@ public class MetalSelectScreen extends Screen {
 
     // Config setting for whether the wheel animates open or instantly appears
     private int timeIn = PowersConfig.animate_selection.get() ? 0 : 16;
+
+    @Nullable
     protected Metal selectedMetal = null;
 
     public MetalSelectScreen() {
@@ -74,16 +79,15 @@ public class MetalSelectScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mx, int my, float partialTicks) {
-        super.extractRenderState(guiGraphics, mx, my, partialTicks);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
 
         var data = AllomancerAttachment.get(this.mc.player);
 
         int x = this.width / 2;
         int y = this.height / 2;
         int maxRadius = 80;
-
-        double angle = mouseAngle(x, y, mx, my);
+        float partialTicks = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        double angle = mouseAngle(x, y, guiGraphics.mouseX(), guiGraphics.mouseY());
 
         int segments = METAL_NAMES.length;
         float degPer = (float) Math.PI * 2 / segments;
@@ -126,8 +130,8 @@ public class MetalSelectScreen extends Screen {
             int xdp = (int) ((xp - x) * mod + x);
             int ydp = (int) ((yp - y) * mod + y);
 
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA, METAL_ICONS[toMetalIndex(seg)],
-                             xdp - 8, ydp - 8, 0, 0, 16, 16, 16, 16);
+            guiGraphics.blit(GuiPipeline.TEXTURED_PREMULTIPLIED_ALPHA, METAL_ICONS[toMetalIndex(seg)], xdp - 8,
+                             ydp - 8, 0, 0, 16, 16, 16, 16);
 
         }
     }
@@ -175,9 +179,15 @@ public class MetalSelectScreen extends Screen {
         }
     }
 
+
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        // unused
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+
+    }
+
+    @Override
+    protected void extractBlurredBackground(GuiGraphicsExtractor graphics) {
+
     }
 
     @Override
@@ -208,18 +218,23 @@ public class MetalSelectScreen extends Screen {
     }
 
     public static class SelectionWheelRenderer extends PictureInPictureRenderer<SelectionWheelState> {
-        private static final RenderPipeline SELECTION_BACKGROUND = RenderPipeline
-                .builder(RenderPipelines.GUI_SNIPPET)
-                .withLocation("pipeline/allomancy_selection")
-                .withVertexShader("core/position_color")
-                .withFragmentShader("core/position_color")
-                .withCull(false)
-                .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-                .withPrimitiveTopology(PrimitiveTopology.TRIANGLE_FAN)
-                .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
-                .build();
+        private static final RenderPipeline SELECTION_BACKGROUND =
+
+                RenderPipelines.dynamicPipeline(null, Allomancy.id("allomancy_selection"), (params) -> RenderPipeline
+                        .builder()
+                        .withLocation(Allomancy.id("selection"))
+                        .withVertexShader("core/position_color")
+                        .withFragmentShader("core/position_color")
+                        .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+                        .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+
+                        .withCull(false)
+                        .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+                        .withPrimitiveTopology(PrimitiveTopology.TRIANGLE_FAN)
+                        .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
+                        .build());
         private static final RenderSetup SELECTION_SETUP =
-                RenderSetup.builder(SELECTION_BACKGROUND).createRenderSetup();
+                RenderSetup.nonOitBuilder(SELECTION_BACKGROUND).createRenderSetup();
         private static final RenderType SELECTION_BACKGROUND_TYPE =
                 RenderType.create("allomancy_selection", SELECTION_SETUP);
 
@@ -253,8 +268,7 @@ public class MetalSelectScreen extends Screen {
                     Metal mt = Metal.getMetal(toMetalIndex(seg));
                     boolean mouseInSector = data.hasPower(mt) && (degPer * seg < state.mouseAngle &&
                                                                   state.mouseAngle < degPer * (seg + 1));
-                    float radius = Math.max(0.0F, Math.min((state.timeInPartial - seg * 6.0F / segments) * 40.0F,
-                                                           maxRadius));
+                    float radius = Math.clamp((state.timeInPartial - seg * 6.0F / segments) * 40.0F, 0.0F, maxRadius);
                     if (mouseInSector) {
                         radius *= 1.025f;
                     }
@@ -297,7 +311,9 @@ public class MetalSelectScreen extends Screen {
         }
 
         public static void registerPipeline(RegisterRenderPipelinesEvent event) {
-            event.registerPipeline(SELECTION_BACKGROUND);
+            event.registerDynamicPipelines((registrar, _) -> {
+                registrar.register(SELECTION_BACKGROUND, RenderPassLayouts.COLOR_DEPTH);
+            });
         }
 
         public static void registerPiP(RegisterPictureInPictureRenderersEvent event) {

@@ -1,14 +1,14 @@
 package com.legobmw99.allomancy.modules.powers.client.util;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.*;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.LineRenderPipelineVariant;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 import org.joml.Vector3f;
@@ -26,18 +26,10 @@ public final class Rendering {
     private static final RenderSystem.AutoStorageIndexBuffer indices =
             RenderSystem.getSequentialBuffer(PrimitiveTopology.LINES);
 
-    private static final RenderPipeline METAL_LINES = RenderPipeline
-            .builder(RenderPipelines.LINES_SNIPPET)
-            .withLocation("pipeline/allomancy_lines")
-            .withVertexShader("core/rendertype_lines")
-            .withFragmentShader("core/rendertype_lines")
-            .withCull(false)
-            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-            .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false, 0.0f, 0.0f))
-            .withPrimitiveTopology(PrimitiveTopology.LINES)
-            .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH)
-            .build();
 
+    private static final RenderPipeline METAL_LINES = RenderPipelines.lines(new RenderPipelines.LinesParameters(
+            new LineRenderPipelineVariant("translucent_on_top", new ColorTargetState(BlendFunction.TRANSLUCENT),
+                                          new DepthStencilState(CompareOp.ALWAYS_PASS, false), true), null));
 
     /**
      * Draws lines from the player to each destination
@@ -45,7 +37,11 @@ public final class Rendering {
      * @param source location of the player
      * @param lines  locations to draw toward
      */
-    public static void drawMetalLines(RenderPass renderPass, PoseStack stack, Vec3 source, List<Line> lines) {
+    public static void drawMetalLines(RenderPass renderPass,
+                                      PoseStack stack,
+                                      Vec3 camera,
+                                      Vec3 source,
+                                      List<Line> lines) {
         if (lines.isEmpty()) {
             return;
         }
@@ -57,11 +53,11 @@ public final class Rendering {
             BufferBuilder builder = new BufferBuilder(byteBufferBuilder, METAL_LINES.getPrimitiveTopology(), format);
 
             PoseStack.Pose pose = stack.last();
-            Vector3f src = source.toVector3f();
+            Vector3f src = source.subtract(camera).toVector3f();
             Vector3f normal = new Vector3f();
 
             for (var line : lines) {
-                Vector3f dest = line.target.toVector3f();
+                Vector3f dest = line.target.subtract(camera).toVector3f();
                 dest.normalize(normal);
 
                 builder.addVertex(pose, src).setColor(line.color).setNormal(pose, normal).setLineWidth(line.width);
@@ -85,7 +81,7 @@ public final class Rendering {
                 int indexCount = meshData.drawState().indexCount();
                 GpuBuffer gpuBuffer = indices.getBuffer(indexCount);
 
-                renderPass.setPipeline(RenderSystem.getCompiledPipeline(METAL_LINES));
+                renderPass.setPipeline(RenderSystem.getCompiledPipeline(METAL_LINES, renderPass.activeSubpass()));
                 RenderSystem.bindDefaultUniforms(renderPass);
                 renderPass.setVertexBuffer(0, vertexBuffer.slice());
                 renderPass.setIndexBuffer(gpuBuffer, indices.type());
@@ -95,9 +91,5 @@ public final class Rendering {
 
             matrix4fStack.popMatrix();
         }
-    }
-
-    public static void registerPipeline(RegisterRenderPipelinesEvent event) {
-        event.registerPipeline(METAL_LINES);
     }
 }

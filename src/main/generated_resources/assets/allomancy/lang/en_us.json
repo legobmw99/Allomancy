@@ -351,7 +351,7 @@
   "config.jade.plugin_allomancy.waila_bronze": "Allomancy: Show burning metals when seeking",
   "death.attack.allomancy.coin": "%1$s was perforated by coins from %2$s",
   "entity.allomancy.nugget_projectile": "Nugget Projectile",
-  "fluid_type.allomancy.lerasium": "Concentrated Leras",
+  "fluid.allomancy.lerasium": "Concentrated Leras",
   "item.allomancy.allomantic_grinder": "Hand Grinder",
   "item.allomancy.aluminum_flakes": "Aluminum Flakes",
   "item.allomancy.aluminum_helmet": "Aluminum Helmet",

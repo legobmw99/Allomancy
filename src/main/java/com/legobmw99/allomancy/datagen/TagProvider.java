@@ -17,8 +17,8 @@ import net.minecraft.world.entity.EntityTypeIds;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.common.data.BlockTagCopyingItemTagProvider;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
+import net.neoforged.neoforge.common.data.ItemTagsProvider;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 import java.util.Arrays;
@@ -63,12 +63,10 @@ public final class TagProvider {
     }
 
 
-    static class Items extends BlockTagCopyingItemTagProvider {
+    static class Items extends ItemTagsProvider {
 
-        Items(PackOutput gen,
-              CompletableFuture<HolderLookup.Provider> lookupProvider,
-              CompletableFuture<TagsProvider.TagLookup<Block>> blockTagProvider) {
-            super(gen, lookupProvider, blockTagProvider, Allomancy.MODID);
+        Items(PackOutput gen, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+            super(gen, lookupProvider, Allomancy.MODID);
         }
 
 

@@ -11,12 +11,12 @@ import com.legobmw99.allomancy.modules.powers.client.util.Sounds;
 import com.legobmw99.allomancy.modules.powers.client.util.Tracking;
 import com.legobmw99.allomancy.modules.powers.data.AllomancerAttachment;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.datafixers.util.Pair;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -95,27 +95,37 @@ public final class ClientEventHandler {
         }
     }
 
-    private static final ContextKey<Vec3> ALLOMANCY_SOURCE = new ContextKey<>(Allomancy.id("source_ctx"));
+    private static final ContextKey<Pair<Vec3, Vec3>> ALLOMANCY_SOURCE = new ContextKey<>(Allomancy.id("source_ctx"));
 
     @SubscribeEvent
     public static void onExtractLevelRenderState(final ExtractLevelRenderStateEvent event) {
         Minecraft mc = Minecraft.getInstance();
 
         float partialTicks = event.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        Vec3 source = mc.player.getPosition(partialTicks);
+        Vec3 source = event.getCamera().position();
+        Vec3 offset = mc.player.getPosition(partialTicks);
         if (mc.options.getCameraType().isFirstPerson()) {
             // get a point slightly in front of the player
-            source = source.add(mc.player.getViewVector(partialTicks));
+            offset = offset.add(mc.player.getViewVector(partialTicks));
         } else {
             // get the chest
-            source = source.add(0, mc.player.getEyeHeight() / 3 * 2, 0);
+            offset = offset.add(0, mc.player.getEyeHeight() / 3 * 2, 0);
         }
 
-        event.getRenderState().setRenderData(ALLOMANCY_SOURCE, source);
+        event.getRenderState().setRenderData(ALLOMANCY_SOURCE, new Pair<>(source, offset));
     }
+
+    @SubscribeEvent
+    public static void onSubmitGeometry(final SubmitCustomGeometryEvent event) {
+        var source = event.getLevelRenderState().getRenderDataOrThrow(ALLOMANCY_SOURCE);
+
+
+    }
+
 
     // TODO(someday): split using ExtractLevelRenderStateEvent, c.f. https://github.com/neoforged/NeoForge/pull/2648
     //  https://neoforged.net/news/21.9release/#level-rendering-changes
+    // TODO also SubmitCustomGeometryEvent with SubmitNodeCollector#submitCustomGeometry()
     @SubscribeEvent
     public static void onRenderLevelStage(final RenderLevelStageEvent.AfterWeather event) {
         Minecraft mc = Minecraft.getInstance();
@@ -141,7 +151,7 @@ public final class ClientEventHandler {
 
             tracking.forEachMetalBlob(blob -> metalLines.add(
                     new Rendering.Line(blob.getCenter(), IRON_STEEL_LINE_COLOR,
-                                       Mth.clamp(0.3F + blob.size() * 0.4F, 0.5F, 7.5F))));
+                                       Math.clamp(0.3F + blob.size() * 0.4F, 0.5F, 7.5F))));
         }
 
         /*********************************************
@@ -180,17 +190,17 @@ public final class ClientEventHandler {
         }
 
 
-        Vec3 source = event.getLevelRenderState().getRenderDataOrThrow(ALLOMANCY_SOURCE);
+        var source = event.getLevelRenderState().getRenderDataOrThrow(ALLOMANCY_SOURCE);
 
         var stack = event.getPoseStack();
-        stack.pushPose();
+        //        stack.pushPose();
         // TODO(someday): also account for view bobbing, FOV
         //  See GameRenderer#bobView
-        Vec3 view = event.getLevelRenderState().cameraRenderState.pos.reverse();
-        stack.translate(view);
-        Rendering.drawMetalLines(event.getRenderPass(), stack, source, metalLines);
 
-        stack.popPose();
+        //        stack.translate(source.getFirst().reverse());
+        Rendering.drawMetalLines(event.getRenderPass(), stack, source.getFirst(), source.getSecond(), metalLines);
+
+        //        stack.popPose();
     }
 
     @SubscribeEvent

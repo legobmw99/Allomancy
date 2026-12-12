@@ -8,16 +8,14 @@ import com.legobmw99.allomancy.modules.extras.advancement.MetalUsedOnEntityTrigg
 import com.legobmw99.allomancy.modules.extras.advancement.MetalUsedOnPlayerTrigger;
 import com.legobmw99.allomancy.modules.extras.block.IronButtonBlock;
 import com.legobmw99.allomancy.modules.extras.block.IronLeverBlock;
+import com.legobmw99.allomancy.modules.extras.command.AllomancyPowerArg;
 import com.legobmw99.allomancy.modules.extras.command.AllomancyPowerCommand;
-import com.legobmw99.allomancy.modules.extras.command.AllomancyPowerType;
 import com.legobmw99.allomancy.modules.extras.item.BronzeEarringItem;
 import com.legobmw99.allomancy.util.AllomancyTags;
 import com.legobmw99.allomancy.util.ItemDisplay;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.triggers.CriterionTrigger;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
-import net.minecraft.commands.synchronization.ArgumentTypeInfos;
-import net.minecraft.commands.synchronization.SingletonArgumentInfo;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
@@ -114,7 +112,7 @@ public final class ExtrasSetup {
     public static final List<ResourceKey<BannerPattern>> PATTERNS = new ArrayList<>();
 
     public static final List<DeferredItem<Item>> PATTERN_ITEMS = new ArrayList<>();
-    private static final DeferredRegister<ArgumentTypeInfo<?, ?>> COMMAND_ARGUMENT_TYPES =
+    private static final DeferredRegister<SerializableArgument.Type<?>> COMMAND_ARGUMENT_TYPES =
             DeferredRegister.create(Registries.COMMAND_ARGUMENT_TYPE, Allomancy.MODID);
 
 
@@ -148,11 +146,8 @@ public final class ExtrasSetup {
     public static final Supplier<AllomanticallyActivatedBlockTrigger> ALLOMANTICALLY_ACTIVATED_BLOCK_TRIGGER =
             CT.register("activated_allomancy_block", AllomanticallyActivatedBlockTrigger::new);
 
-    private static final Supplier<SingletonArgumentInfo<AllomancyPowerType>> CONTAINER_CLASS =
-            COMMAND_ARGUMENT_TYPES.register("allomancy_power",
-                                            () -> ArgumentTypeInfos.registerByClass(AllomancyPowerType.class,
-                                                                                    SingletonArgumentInfo.contextFree(
-                                                                                            AllomancyPowerType::allomancyPowerType)));
+    private static final Supplier<SerializableArgument.Type<AllomancyPowerArg>> CONTAINER_CLASS =
+            COMMAND_ARGUMENT_TYPES.register("allomancy_power", () -> AllomancyPowerArg.TYPE);
 
     private ExtrasSetup() {}
 

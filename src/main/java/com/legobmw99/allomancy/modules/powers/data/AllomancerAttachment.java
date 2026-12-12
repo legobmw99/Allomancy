@@ -20,7 +20,7 @@ import java.util.function.Supplier;
 public final class AllomancerAttachment {
 
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES =
-            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, Allomancy.MODID);
+            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES.key(), Allomancy.MODID);
 
     private static final Supplier<AttachmentType<AllomancerData>> ALLOMANCY_DATA =
             ATTACHMENT_TYPES.register("allomancy_data", () -> AttachmentType

@@ -50,20 +50,21 @@ public final class DataGenerators {
     @SubscribeEvent
     public static void gatherData(final GatherDataEvent.Client event) {
 
-        event.createProvider(Languages::new);
-        event.createProvider(ModelFiles::new);
-        event.createProvider(EquipmentAssets::new);
-        event.createProvider(ParticleDescriptions::new);
+        event.addProvider(Languages::new);
+        event.addProvider(ModelFiles::new);
+        event.addProvider(EquipmentAssets::new);
+        event.addProvider(ParticleDescriptions::new);
 
-        event.createProvider(LootModifiers::new);
+        event.addProvider(LootModifiers::new);
 
-        event.createBlockAndItemTags(TagProvider.Blocks::new, TagProvider.Items::new);
-        event.createProvider(TagProvider.Biomes::new);
-        event.createProvider(TagProvider.DamageTypes::new);
-        event.createProvider(TagProvider.Structures::new);
-        event.createProvider(TagProvider.Banners::new);
-        event.createProvider(TagProvider.EntityTypes::new);
-        event.createProvider(TagProvider.Fluids::new);
+        event.addProvider(TagProvider.Blocks::new);
+        event.addProvider(TagProvider.Items::new);
+        event.addProvider(TagProvider.Biomes::new);
+        event.addProvider(TagProvider.DamageTypes::new);
+        event.addProvider(TagProvider.Structures::new);
+        event.addProvider(TagProvider.Banners::new);
+        event.addProvider(TagProvider.EntityTypes::new);
+        event.addProvider(TagProvider.Fluids::new);
     }
 
     private DataGenerators() {}

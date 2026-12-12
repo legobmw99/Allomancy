@@ -56,7 +56,7 @@ class Languages extends LanguageProvider {
         addBlock(ExtrasSetup.IRON_LEVER, "Iron Lever");
         add("block.allomancy.iron_activation.lore", "This item seems too heavy to activate by ordinary means");
         addBlock(WorldSetup.LIQUID_LERASIUM, "Concentrated Leras");
-        add("fluid_type.allomancy.lerasium", "Concentrated Leras");
+        add("fluid.allomancy.lerasium", "Concentrated Leras");
 
         addItem(ConsumeSetup.ALLOMANTIC_GRINDER, "Hand Grinder");
         addItem(ConsumeSetup.LERASIUM_NUGGET, "Lerasium Nugget");
