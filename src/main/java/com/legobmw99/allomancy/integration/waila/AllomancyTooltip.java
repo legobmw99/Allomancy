@@ -1,5 +1,5 @@
 //package com.legobmw99.allomancy.integration.waila;
-//
+// TODO restore
 //import com.legobmw99.allomancy.Allomancy;
 //import com.legobmw99.allomancy.api.enums.Metal;
 //import com.legobmw99.allomancy.modules.powers.data.AllomancerAttachment;

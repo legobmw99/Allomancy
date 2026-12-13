@@ -60,6 +60,7 @@ public final class LineRenderer implements SubmitNodeCollector.CustomGeometryRen
                     .build());
 
     public static final RenderType METAL_LINES_TYPE =
+            // TODO crashes with "Improved Transparency" is enabled.
             RenderType.create("allomancy_metal_lines", RenderSetup.nonOitBuilder(METAL_LINES).createRenderSetup());
 
     public static void registerPipeline(RegisterRenderPipelinesEvent event) {
@@ -70,7 +71,6 @@ public final class LineRenderer implements SubmitNodeCollector.CustomGeometryRen
 
     /**
      * undoes the math from  the {@link GameRenderer#bobView}
-     *
      */
     private static Vector3f getUnbobbedStart(CameraRenderState cameraState, Vector3f camRelWorldPos) {
         Vector3f pos = new Vector3f(camRelWorldPos);
