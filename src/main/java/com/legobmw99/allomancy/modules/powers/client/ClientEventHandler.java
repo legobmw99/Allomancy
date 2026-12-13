@@ -6,7 +6,7 @@ import com.legobmw99.allomancy.modules.consumables.item.component.FlakeStorage;
 import com.legobmw99.allomancy.modules.powers.client.gui.MetalSelectScreen;
 import com.legobmw99.allomancy.modules.powers.client.network.PowerRequests;
 import com.legobmw99.allomancy.modules.powers.client.util.Inputs;
-import com.legobmw99.allomancy.modules.powers.client.util.LineRenderer;
+import com.legobmw99.allomancy.modules.powers.client.util.Rendering;
 import com.legobmw99.allomancy.modules.powers.client.util.Sounds;
 import com.legobmw99.allomancy.modules.powers.client.util.Tracking;
 import com.legobmw99.allomancy.modules.powers.data.AllomancerAttachment;
@@ -105,33 +105,33 @@ public final class ClientEventHandler {
             // get the chest
             offset = offset.add(0, mc.player.getEyeHeight() / 3 * 2, 0);
         }
-        event.getRenderState().setRenderData(LineRenderer.SOURCE_CTX, offset);
+        event.getRenderState().setRenderData(Rendering.SOURCE_CTX, offset);
 
 
         Player player = mc.player;
         if (player == null || !player.isAlive()) {
-            event.getRenderState().setRenderData(LineRenderer.LINES_CTX, List.of());
+            event.getRenderState().setRenderData(Rendering.LINES_CTX, List.of());
             return;
         }
         var data = AllomancerAttachment.get(player);
 
         if (data.isUninvested()) {
-            event.getRenderState().setRenderData(LineRenderer.LINES_CTX, List.of());
+            event.getRenderState().setRenderData(Rendering.LINES_CTX, List.of());
             return;
         }
 
-        List<LineRenderer.Line> metalLines = new ArrayList<>();
+        List<Rendering.Line> metalLines = new ArrayList<>();
 
         /*********************************************
          * IRON AND STEEL LINES                      *
          *********************************************/
         if ((data.isBurning(Metal.IRON) || data.isBurning(Metal.STEEL))) {
             tracking.forEachMetallicEntity(
-                    entity -> metalLines.add(new LineRenderer.Line(entity, IRON_STEEL_LINE_COLOR, 4.5f)));
+                    entity -> metalLines.add(new Rendering.Line(entity, IRON_STEEL_LINE_COLOR, 4.5f)));
 
             tracking.forEachMetalBlob(blob -> metalLines.add(
-                    new LineRenderer.Line(blob.getCenter(), IRON_STEEL_LINE_COLOR,
-                                          Math.clamp(0.3F + blob.size() * 0.4F, 0.5F, 7.5F))));
+                    new Rendering.Line(blob.getCenter(), IRON_STEEL_LINE_COLOR,
+                                       Math.clamp(0.3F + blob.size() * 0.4F, 0.5F, 7.5F))));
         }
 
         /*********************************************
@@ -139,11 +139,11 @@ public final class ClientEventHandler {
          *********************************************/
         GlobalPos seeking = data.getSpecialSeekingLoc();
         if (seeking != null && player.level().dimension() == seeking.dimension()) {
-            metalLines.add(new LineRenderer.Line(seeking.pos(), BRONZE_LINE_COLOR, 7.0F));
+            metalLines.add(new Rendering.Line(seeking.pos(), BRONZE_LINE_COLOR, 7.0F));
         }
         if ((data.isBurning(Metal.BRONZE) && (data.isEnhanced() || !data.isBurning(Metal.COPPER)))) {
             tracking.forEachSeeked(
-                    playerEntity -> metalLines.add(new LineRenderer.Line(playerEntity, BRONZE_LINE_COLOR, 5.0F)));
+                    playerEntity -> metalLines.add(new Rendering.Line(playerEntity, BRONZE_LINE_COLOR, 5.0F)));
         }
 
         /*********************************************
@@ -152,7 +152,7 @@ public final class ClientEventHandler {
         if (data.isBurning(Metal.GOLD)) {
             player.getLastDeathLocation().ifPresent(death -> {
                 if (player.level().dimension() == death.dimension()) {
-                    metalLines.add(new LineRenderer.Line(death.pos(), GOLD_LINE_COLOR, 3.0F));
+                    metalLines.add(new Rendering.Line(death.pos(), GOLD_LINE_COLOR, 3.0F));
                 }
             });
         }
@@ -162,23 +162,22 @@ public final class ClientEventHandler {
                 var globalSpawn = player.level().getLevelData().getRespawnData().globalPos();
 
                 if (player.level().dimension() == globalSpawn.dimension()) {
-                    metalLines.add(new LineRenderer.Line(globalSpawn.pos(), ELECTRUM_LINE_COLOR, 3.0F));
+                    metalLines.add(new Rendering.Line(globalSpawn.pos(), ELECTRUM_LINE_COLOR, 3.0F));
                 }
             } else if (player.level().dimension() == spawn.dimension()) {
-                metalLines.add(new LineRenderer.Line(spawn.pos(), ELECTRUM_LINE_COLOR, 3.0F));
+                metalLines.add(new Rendering.Line(spawn.pos(), ELECTRUM_LINE_COLOR, 3.0F));
             }
         }
 
-        event.getRenderState().setRenderData(LineRenderer.LINES_CTX, metalLines);
+        event.getRenderState().setRenderData(Rendering.LINES_CTX, metalLines);
     }
 
 
+    // I'd prefer to use onSubmitGeometry, but that has issues with the new Improved Transparency and allowing me
+    // to show over blocks
     @SubscribeEvent
-    public static void onSubmitGeometry(final SubmitCustomGeometryEvent event) {
-        LineRenderer lines = new LineRenderer(event.getLevelRenderState());
-        event
-                .getSubmitNodeCollector()
-                .submitCustomGeometry(event.getPoseStack(), LineRenderer.METAL_LINES_TYPE, lines);
+    public static void onRenderLevelStage(final RenderLevelStageEvent.AfterLevel event) {
+        Rendering.renderToMainTarget(event.getModelViewMatrix(), event.getLevelRenderState());
     }
 
     @SubscribeEvent
