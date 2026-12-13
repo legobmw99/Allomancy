@@ -42,20 +42,24 @@ public class ActivePowerTest {
         player3.snapTo(helper.absoluteVec(Vec3.atCenterOf(new BlockPos(4, 1, 4))).subtract(0, 0.5, 0));
         var data3 = AllomancerAttachment.get(player3);
 
-        helper.startSequence().thenExecute(() -> {
-            data.setBurning(Metal.CHROMIUM, true);
-        }).thenExecute(() -> {
-            player.lookAt(EntityAnchorArgument.Anchor.EYES, player2.position());
-            player2.hurtServer(player.level(), player.damageSources().playerAttack(player), 1);
-        }).thenExecuteAfter(1, () -> {
-            helper.assertTrue(data2.getStored(Metal.STEEL) == 0, "Player2 wasn't wiped");
-        }).thenExecute(() -> {
-            player.lookAt(EntityAnchorArgument.Anchor.EYES, player3.position());
-            player3.hurtServer(player.level(), player.damageSources().playerAttack(player), 1);
-        }).thenExecuteAfter(1, () -> {
-            helper.assertTrue(data3.getStored(Metal.STEEL) == 10, "Player3 was wiped");
-            helper.assertPlayerHasAdvancement(player3, Allomancy.id("main/tin_foil_hat"));
-        }).thenSucceed();
+        helper
+                .startSequence()
+                .thenExecute(() -> data.setBurning(Metal.CHROMIUM, true))
+                .thenExecute(() -> {
+                    player.lookAt(EntityAnchorArgument.Anchor.EYES, player2.position());
+                    player2.hurtServer(player.level(), player.damageSources().playerAttack(player), 1);
+                })
+                .thenExecuteAfter(1,
+                                  () -> helper.assertTrue(data2.getStored(Metal.STEEL) == 0, "Player2 wasn't wiped"))
+                .thenExecute(() -> {
+                    player.lookAt(EntityAnchorArgument.Anchor.EYES, player3.position());
+                    player3.hurtServer(player.level(), player.damageSources().playerAttack(player), 1);
+                })
+                .thenExecuteAfter(1, () -> {
+                    helper.assertTrue(data3.getStored(Metal.STEEL) == 10, "Player3 was wiped");
+                    helper.assertPlayerHasAdvancement(player3, Allomancy.id("main/tin_foil_hat"));
+                })
+                .thenSucceed();
     }
 
     @GameTest

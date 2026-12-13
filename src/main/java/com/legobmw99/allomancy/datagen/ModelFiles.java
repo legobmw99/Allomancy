@@ -25,9 +25,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.client.model.generators.template.ExtendedModelTemplate;
+import net.neoforged.neoforge.client.model.item.TrimmedArmorModel;
 
 import java.util.Collection;
-import java.util.Map;
 import java.util.stream.Stream;
 
 class ModelFiles extends ModelProvider {
@@ -57,12 +57,13 @@ class ModelFiles extends ModelProvider {
 
     private static void createItemModels(ItemModelGenerators itemModels) {
 
-        itemModels.generateTrimmableItem(CombatSetup.MISTCLOAK.get(), ItemModelGenerators.TRIM_PREFIX_CHESTPLATE,
-                                         false, Map.of());
+        itemModels.generateDynamicTrimmableItem(CombatSetup.MISTCLOAK.get(),
+                                                ItemModelGenerators.TRIM_PREFIX_CHESTPLATE, null);
 
-        itemModels.generateTrimmableItem(CombatSetup.ALUMINUM_HELMET.get(), ItemModelGenerators.TRIM_PREFIX_HELMET,
-                                         false,
-                                         Map.of(TrimMaterials.Palette.IRON, TrimMaterials.Palette.IRON_DARKER));
+        itemModels.generateDynamicTrimmableItem(CombatSetup.ALUMINUM_HELMET.get(),
+                                                ItemModelGenerators.TRIM_PREFIX_HELMET,
+                                                new TrimmedArmorModel.PaletteTransform(TrimMaterials.Palette.IRON,
+                                                                                       TrimMaterials.Palette.IRON_DARKER));
 
         itemModels.generateFlatItem(CombatSetup.COIN_BAG.get(), ModelTemplates.FLAT_ITEM);
 

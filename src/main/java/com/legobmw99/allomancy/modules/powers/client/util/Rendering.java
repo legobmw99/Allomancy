@@ -85,9 +85,8 @@ public final class Rendering {
 
 
     public static void registerPipeline(RegisterRenderPipelinesEvent event) {
-        event.registerDynamicPipelines((registrar, _) -> {
-            registrar.register(METAL_LINES, RenderPassLayouts.COLOR_DEPTH);
-        });
+        event.registerDynamicPipelines(
+                (registrar, _) -> registrar.register(METAL_LINES, RenderPassLayouts.COLOR_DEPTH));
     }
 
     private static final RenderSystem.AutoStorageIndexBuffer indices =

@@ -36,7 +36,7 @@ public class CoinBagTest {
 
         helper
                 .startSequence()
-                .thenMap(() -> helper.useItem(player, CombatSetup.COIN_BAG))
+                .thenMap(() -> AllomancyTestHelper.useItem(player, CombatSetup.COIN_BAG))
                 .thenExecute(res -> helper.assertTrue(res instanceof InteractionResult.Success, "failed to fire"))
                 .thenExecute(() -> {
                     helper.assertFalse(player.getInventory().hasAnyOf(Set.of(nugget)), "Player didn't spend ammo");
@@ -66,16 +66,14 @@ public class CoinBagTest {
 
         helper
                 .startSequence()
-                .thenMap(() -> helper.useItem(player, CombatSetup.COIN_BAG))
+                .thenMap(() -> AllomancyTestHelper.useItem(player, CombatSetup.COIN_BAG))
                 .thenExecute(res -> helper.assertTrue(res instanceof InteractionResult.Success, "failed to fire"))
                 .thenExecute(() -> {
                     helper.assertFalse(player.getInventory().hasAnyOf(Set.of(nugget)), "Player didn't spend ammo");
                     helper.assertFalse(helper.getEntities(CombatSetup.NUGGET_PROJECTILE.get()).isEmpty(),
                                        "Didn't spawn coin");
                 })
-                .thenExecuteAfter(1, () -> {
-                    helper.assertEntityNotPresent(EntityTypes.CHICKEN);
-                })
+                .thenExecuteAfter(1, () -> helper.assertEntityNotPresent(EntityTypes.CHICKEN))
                 .thenExecuteAfter(2, () -> {
                     helper.assertItemEntityNotPresent(nugget);
                     helper.assertPlayerHasAdvancement(player, Allomancy.id("main/coinshot"));
@@ -95,7 +93,7 @@ public class CoinBagTest {
 
         helper
                 .startSequence()
-                .thenMap(() -> helper.useItem(player, CombatSetup.COIN_BAG))
+                .thenMap(() -> AllomancyTestHelper.useItem(player, CombatSetup.COIN_BAG))
                 .thenExecute(res -> helper.assertTrue(res instanceof InteractionResult.Fail, "Still fired"))
                 .thenExecute(() -> {
                     helper.assertTrue(player.getInventory().hasAnyOf(Set.of(nugget)), "Player spent ammo");

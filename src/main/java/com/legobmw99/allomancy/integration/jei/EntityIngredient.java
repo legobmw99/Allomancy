@@ -143,7 +143,7 @@ public record EntityIngredient(EntityType<?> type) {
                                           Item.TooltipContext tooltipContext,
                                           @org.jspecify.annotations.Nullable Player player,
                                           TooltipFlag tooltipFlag) {
-            ArrayList<Component> tooltip = new ArrayList<>();
+            List<Component> tooltip = new ArrayList<>();
             tooltip.add(ingredient.type().getDescription());
             if (tooltipFlag.isAdvanced()) {
                 tooltip.add((Component.literal(

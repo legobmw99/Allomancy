@@ -177,9 +177,9 @@ public final class Inputs {
         input.moveVector = new Vec2(left, forward).normalized();
 
         if ((!player.isSprinting() && input.hasForwardImpulse() && (!player.isMobilityRestricted() &&
-                                                                    (player.isPassenger() ? false :
-                                                                     player.getFoodData().hasEnoughFood() ||
-                                                                     player.mayFly()) &&
+                                                                    (!player.isPassenger() &&
+                                                                     (player.getFoodData().hasEnoughFood() ||
+                                                                      player.mayFly())) &&
                                                                     (player.getAbilities().flying ||
                                                                      !player.isInShallowWater())) &&
              !(player.isUsingItem() &&

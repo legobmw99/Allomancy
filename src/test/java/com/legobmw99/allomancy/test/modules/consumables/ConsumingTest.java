@@ -35,7 +35,7 @@ public class ConsumingTest {
 
         helper
                 .startSequence()
-                .thenMap(() -> helper.useItem(player, ConsumeSetup.LERASIUM_NUGGET))
+                .thenMap(() -> AllomancyTestHelper.useItem(player, ConsumeSetup.LERASIUM_NUGGET))
                 .thenWaitUntil(4, () -> {
                     helper.assertTrue(player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty(),
                                       "Lerasium never got eaten");
@@ -71,7 +71,7 @@ public class ConsumingTest {
                                                 "/advancement grant @p only " + dna))
                 .thenExecute(() -> helper.assertPlayerHasAdvancement(player, dna))
                 .thenIdle(1)
-                .thenMap(() -> helper.useItem(player, ConsumeSetup.LERASIUM_NUGGET))
+                .thenMap(() -> AllomancyTestHelper.useItem(player, ConsumeSetup.LERASIUM_NUGGET))
                 .thenExecute(() -> helper.assertFalse(AllomancerAttachment.get(player).isMistborn(),
                                                       "player got invested"))
                 .thenExecute(res -> helper.assertValueEqual(res, InteractionResult.FAIL, "Still consumed lerasium"))
@@ -87,7 +87,7 @@ public class ConsumingTest {
 
         helper
                 .startSequence()
-                .thenMap(() -> helper.useItem(player, ConsumeSetup.LERASIUM_NUGGET))
+                .thenMap(() -> AllomancyTestHelper.useItem(player, ConsumeSetup.LERASIUM_NUGGET))
                 .thenExecute(res -> helper.assertValueEqual(res, InteractionResult.FAIL, "Still consumed lerasium"))
                 .thenExecute(() -> helper.assertPlayerHasItem(player, ConsumeSetup.LERASIUM_NUGGET.get()))
                 .thenSucceed();
@@ -106,7 +106,7 @@ public class ConsumingTest {
             data.incrementStored(Metal.GOLD);
         }
 
-        helper.startSequence().thenMap(() -> helper.useItem(player, vial)).thenWaitUntil(6, () -> {
+        helper.startSequence().thenMap(() -> AllomancyTestHelper.useItem(player, vial)).thenWaitUntil(6, () -> {
             helper.assertValueEqual(AllomancerAttachment.get(player).getStored(Metal.IRON), 1,
                                     "Player never got more metal");
             helper.assertValueEqual(AllomancerAttachment.get(player).getStored(Metal.GOLD), MAX_STORAGE,
@@ -132,7 +132,7 @@ public class ConsumingTest {
 
         helper
                 .startSequence()
-                .thenMap(() -> helper.useItem(player, vial))
+                .thenMap(() -> AllomancyTestHelper.useItem(player, vial))
                 .thenExecute(res -> helper.assertValueEqual(res, InteractionResult.FAIL, "Still consumed vial"))
                 .thenExecute(() -> {
                     helper.assertValueEqual(AllomancerAttachment.get(player).getStored(Metal.IRON), MAX_STORAGE,
@@ -156,7 +156,7 @@ public class ConsumingTest {
         helper
                 .startSequence()
                 .thenExecute(() -> helper.requireDifficulty(Difficulty.HARD))
-                .thenMap(() -> helper.useItem(player, Items.GOLDEN_APPLE))
+                .thenMap(() -> AllomancyTestHelper.useItem(player, Items.GOLDEN_APPLE))
                 .thenExecute(res -> helper.assertValueEqual(res, InteractionResult.CONSUME, "Didn't eat"))
                 .thenWaitUntil(32, () -> {
                     helper.assertValueEqual(AllomancerAttachment.get(player).getStored(Metal.GOLD), 1,
@@ -164,7 +164,7 @@ public class ConsumingTest {
                     helper.assertTrue(player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty(),
                                       "Gapple never got eaten");
                 })
-                .thenMap(() -> helper.useItem(player, Items.ENCHANTED_GOLDEN_APPLE))
+                .thenMap(() -> AllomancyTestHelper.useItem(player, Items.ENCHANTED_GOLDEN_APPLE))
                 .thenExecute(res -> helper.assertValueEqual(res, InteractionResult.CONSUME, "Didn't eat"))
                 .thenWaitUntil(32, () -> {
                     helper.assertValueEqual(AllomancerAttachment.get(player).getStored(Metal.GOLD), 10,

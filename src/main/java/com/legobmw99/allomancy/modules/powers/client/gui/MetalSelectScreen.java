@@ -101,8 +101,7 @@ public class MetalSelectScreen extends Screen {
         for (int seg = 0; seg < segments; seg++) {
             Metal mt = Metal.getMetal(toMetalIndex(seg));
             boolean mouseInSector = data.hasPower(mt) && (degPer * seg < angle && angle < degPer * (seg + 1));
-            float radius =
-                    Math.max(0.0F, Math.min((this.timeIn + partialTicks - seg * 6.0F / segments) * 40.0F, maxRadius));
+            float radius = Math.clamp((this.timeIn + partialTicks - seg * 6.0F / segments) * 40.0F, 0.0F, maxRadius);
             if (mouseInSector) {
                 this.selectedMetal = Metal.getMetal(toMetalIndex(seg));
                 radius *= 1.025f;
@@ -311,9 +310,8 @@ public class MetalSelectScreen extends Screen {
         }
 
         public static void registerPipeline(RegisterRenderPipelinesEvent event) {
-            event.registerDynamicPipelines((registrar, _) -> {
-                registrar.register(SELECTION_BACKGROUND, RenderPassLayouts.COLOR_DEPTH);
-            });
+            event.registerDynamicPipelines(
+                    (registrar, _) -> registrar.register(SELECTION_BACKGROUND, RenderPassLayouts.COLOR_DEPTH));
         }
 
         public static void registerPiP(RegisterPictureInPictureRenderersEvent event) {
