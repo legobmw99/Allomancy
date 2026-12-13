@@ -153,8 +153,6 @@ public record EntityIngredient(EntityType<?> type) {
 
             return tooltip;
         }
-
-
     }
 
     public static class Helper implements IIngredientHelper<EntityIngredient> {

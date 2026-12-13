@@ -289,7 +289,7 @@ public final class Physical {
     }
 
     private static void add(String s) {
-        Allomancy.LOGGER.info("Adding {} to the default whitelist!", s);
+        Allomancy.LOGGER.debug("Adding {} to the default whitelist!", s);
         defaultSet.add(s);
     }
 

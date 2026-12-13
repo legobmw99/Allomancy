@@ -182,12 +182,12 @@ public class MetalSelectScreen extends Screen {
 
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics) {
-
+        // unused
     }
 
     @Override
     protected void extractBlurredBackground(GuiGraphicsExtractor graphics) {
-
+        // unused
     }
 
     @Override
