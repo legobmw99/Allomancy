@@ -28,7 +28,7 @@ public final class TagProvider {
 
     public static class EntityTypes extends EntityTypeTagsProvider {
         public EntityTypes(PackOutput output, CompletableFuture<HolderLookup.Provider> provider) {
-            super(output, provider, Allomancy.MODID);
+            super(output, provider);
         }
 
         @Override
@@ -53,7 +53,7 @@ public final class TagProvider {
 
     public static class Structures extends StructureTagsProvider {
         public Structures(PackOutput output, CompletableFuture<HolderLookup.Provider> provider) {
-            super(output, provider, Allomancy.MODID);
+            super(output, provider);
         }
 
         @Override
@@ -66,7 +66,7 @@ public final class TagProvider {
     static class Items extends ItemTagsProvider {
 
         Items(PackOutput gen, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-            super(gen, lookupProvider, Allomancy.MODID);
+            super(gen, lookupProvider);
         }
 
 
@@ -147,7 +147,7 @@ public final class TagProvider {
     static class Blocks extends BlockTagsProvider {
 
         Blocks(PackOutput gen, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-            super(gen, lookupProvider, Allomancy.MODID);
+            super(gen, lookupProvider);
         }
 
         @Override
@@ -217,7 +217,7 @@ public final class TagProvider {
     static class Banners extends BannerPatternTagsProvider {
 
         Banners(PackOutput pGenerator, CompletableFuture<HolderLookup.Provider> registries) {
-            super(pGenerator, registries, Allomancy.MODID);
+            super(pGenerator, registries);
         }
 
         @Override
@@ -232,7 +232,7 @@ public final class TagProvider {
 
     public static class Biomes extends BiomeTagsProvider {
         public Biomes(PackOutput output, CompletableFuture<HolderLookup.Provider> provider) {
-            super(output, provider, Allomancy.MODID);
+            super(output, provider);
         }
 
         @Override
@@ -243,7 +243,7 @@ public final class TagProvider {
 
     static class DamageTypes extends DamageTypeTagsProvider {
         DamageTypes(PackOutput out, CompletableFuture<HolderLookup.Provider> lookup) {
-            super(out, lookup, Allomancy.MODID);
+            super(out, lookup);
         }
 
         @Override
@@ -256,7 +256,7 @@ public final class TagProvider {
 
     static class Fluids extends FluidTagsProvider {
         Fluids(PackOutput out, CompletableFuture<HolderLookup.Provider> lookup) {
-            super(out, lookup, Allomancy.MODID);
+            super(out, lookup);
         }
 
         @Override

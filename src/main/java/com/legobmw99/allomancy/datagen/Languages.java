@@ -1,6 +1,5 @@
 package com.legobmw99.allomancy.datagen;
 
-import com.legobmw99.allomancy.Allomancy;
 import com.legobmw99.allomancy.api.enums.Metal;
 import com.legobmw99.allomancy.modules.combat.CombatSetup;
 import com.legobmw99.allomancy.modules.consumables.ConsumeSetup;
@@ -18,7 +17,7 @@ class Languages extends LanguageProvider {
 
 
     Languages(PackOutput gen) {
-        super(gen, Allomancy.MODID, "en_us");
+        super(gen, "en_us");
     }
 
     private static String getDisplayName(Metal mt) {

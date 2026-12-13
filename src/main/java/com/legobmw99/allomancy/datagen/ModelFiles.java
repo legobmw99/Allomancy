@@ -33,7 +33,7 @@ import java.util.stream.Stream;
 class ModelFiles extends ModelProvider {
 
     ModelFiles(PackOutput gen) {
-        super(gen, Allomancy.MODID);
+        super(gen);
     }
 
     @Override

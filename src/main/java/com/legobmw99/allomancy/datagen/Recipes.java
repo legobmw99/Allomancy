@@ -39,7 +39,7 @@ final class Recipes extends RecipeProvider {
 
     private final HolderGetter<Item> items;
 
-    protected Recipes(BootstrapContext<Recipe<?>> recipeOutput, BootstrapContext<Advancement> advancementOutput) {
+    Recipes(BootstrapContext<Recipe<?>> recipeOutput, BootstrapContext<Advancement> advancementOutput) {
         super(recipeOutput, advancementOutput);
         this.items = recipeOutput.lookup(Registries.ITEM);
 

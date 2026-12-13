@@ -1,6 +1,5 @@
 package com.legobmw99.allomancy.datagen;
 
-import com.legobmw99.allomancy.Allomancy;
 import com.legobmw99.allomancy.modules.world.loot.DaggerLootModifier;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -17,7 +16,7 @@ import java.util.concurrent.CompletableFuture;
 class LootModifiers extends GlobalLootModifierProvider {
 
     LootModifiers(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-        super(output, registries, Allomancy.MODID);
+        super(output, registries);
     }
 
     private static final Identifier WOODLAND = Identifier.withDefaultNamespace("chests/woodland_mansion");
