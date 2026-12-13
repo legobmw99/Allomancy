@@ -7,6 +7,7 @@ import com.legobmw99.allomancy.modules.powers.client.network.ClientPayloadHandle
 import com.legobmw99.allomancy.modules.powers.client.particle.SoundParticle;
 import com.legobmw99.allomancy.modules.powers.client.particle.SoundParticleData;
 import com.legobmw99.allomancy.modules.powers.client.util.Inputs;
+import com.legobmw99.allomancy.modules.powers.client.util.LineRenderer;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.core.particles.ParticleType;
@@ -55,6 +56,7 @@ public final class PowersClientSetup {
         bus.addListener(ClientPayloadHandler::registerClientPayloadHandlers);
         bus.addListener(MetalOverlay::registerGUI);
         bus.addListener(Inputs::registerKeyBinding);
+        bus.addListener(LineRenderer::registerPipeline);
         bus.addListener(MetalSelectScreen.SelectionWheelRenderer::registerPipeline);
         bus.addListener(MetalSelectScreen.SelectionWheelRenderer::registerPiP);
     }
