@@ -57,10 +57,15 @@ class ModelFiles extends ModelProvider {
 
     private static void createItemModels(ItemModelGenerators itemModels) {
 
+
         itemModels.generateDynamicTrimmableItem(CombatSetup.MISTCLOAK.get(),
+                                                itemModels.createFlatItemModel(CombatSetup.MISTCLOAK.get(),
+                                                                               ModelTemplates.FLAT_ITEM),
                                                 ItemModelGenerators.TRIM_PREFIX_CHESTPLATE, null);
 
         itemModels.generateDynamicTrimmableItem(CombatSetup.ALUMINUM_HELMET.get(),
+                                                itemModels.createFlatItemModel(CombatSetup.ALUMINUM_HELMET.get(),
+                                                                               ModelTemplates.FLAT_ITEM),
                                                 ItemModelGenerators.TRIM_PREFIX_HELMET,
                                                 new TrimmedArmorModel.PaletteTransform(TrimMaterials.Palette.IRON,
                                                                                        TrimMaterials.Palette.IRON_DARKER));
