@@ -132,7 +132,7 @@ repositories {
 
 
 dependencies {
-//    implementation "maven.modrinth:jade:${jade_version}"
+    implementation "maven.modrinth:jade:${jade_version}"
     // api "curse.maven:jade-324717:${jade_api}"
 
     api "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"

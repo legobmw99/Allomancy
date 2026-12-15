@@ -6,7 +6,7 @@ Allomancy 6.5.2
 This mod adds the basics of [Allomancy](http://coppermind.net/wiki/Allomancy) from Brandon Sanderson's book series
 *Mistborn*.
 
-This mod is currently updated for `Minecraft 26.4` and `NeoForge 26.4.0.31-beta`
+This mod is currently updated for `Minecraft 26.4` and `NeoForge 26.4.0.34-beta`
 
 Please verify and report any issues!
 
