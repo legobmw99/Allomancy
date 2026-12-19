@@ -75,7 +75,9 @@ class Languages extends LanguageProvider {
         add("allomancy.flake_storage.lore_single", "Contains %s");
         add("allomancy.flake_storage.lore_count", "Contains %s metals");
         add("allomancy.flake_storage.lore_inst", "Hold SHIFT to view");
-        add("death.attack.allomancy.coin", "%1$s was perforated by coins from %2$s");
+        add("death.attack.allomancy.coin.heavy", "%1$s was perforated by coins from %2$s");
+        add("death.attack.allomancy.coin.light", "%1$s was shredded by coins from %2$s");
+        add("death.attack.allomancy.coin.magic", "%1$s was pierced by coins from %2$s");
 
         for (Metal mt : Metal.values()) {
             add("metals." + mt.getName(), getDisplayName(mt));

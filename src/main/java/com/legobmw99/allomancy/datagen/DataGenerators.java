@@ -30,7 +30,8 @@ public final class DataGenerators {
                 .add(Registries.DAMAGE_TYPE, context -> Arrays
                         .stream(AmmoType.values())
                         .iterator()
-                        .forEachRemaining(d -> context.register(d.type, new DamageType("allomancy.coin", 0.0f))))
+                        .forEachRemaining(d -> context.register(d.type, new DamageType(
+                                "allomancy.coin." + d.getSerializedName(), 0.0f))))
                 .add(Registries.FEATURE, WorldSetup::bootstrapFeature)
                 .add(Registries.PLACED_FEATURE, WorldSetup::bootstrapPlaced)
                 .add(Registries.BANNER_PATTERN, ExtrasSetup::bootstrapBanners)
