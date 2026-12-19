@@ -3,6 +3,7 @@ package com.legobmw99.allomancy.datagen;
 import com.legobmw99.allomancy.Allomancy;
 import com.legobmw99.allomancy.api.enums.Metal;
 import com.legobmw99.allomancy.modules.combat.CombatSetup;
+import com.legobmw99.allomancy.modules.combat.item.AmmoType;
 import com.legobmw99.allomancy.modules.extras.ExtrasSetup;
 import com.legobmw99.allomancy.modules.world.WorldSetup;
 import com.legobmw99.allomancy.util.AllomancyTags;
@@ -248,9 +249,12 @@ public final class TagProvider {
 
         @Override
         protected void addTags(HolderLookup.Provider lookup) {
-            tag(DamageTypeTags.IS_PROJECTILE).add(CombatSetup.COIN_DAMAGE);
-            tag(Tags.DamageTypes.IS_MAGIC).add(CombatSetup.COIN_DAMAGE);
-            tag(AllomancyTags.IS_COIN_HIT).add(CombatSetup.COIN_DAMAGE);
+            for (var coin : AmmoType.values()) {
+                tag(DamageTypeTags.IS_PROJECTILE).add(coin.type);
+                tag(Tags.DamageTypes.IS_MAGIC).add(coin.type);
+                tag(AllomancyTags.IS_COIN_HIT).add(coin.type);
+            }
+            tag(DamageTypeTags.BYPASSES_COOLDOWN).add(AmmoType.MAGIC.type);
         }
     }
 

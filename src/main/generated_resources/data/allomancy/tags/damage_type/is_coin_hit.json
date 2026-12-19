@@ -1,5 +1,7 @@
 {
   "values": [
-    "allomancy:coin"
+    "allomancy:heavy_coin",
+    "allomancy:magic_coin",
+    "allomancy:light_coin"
   ]
 }

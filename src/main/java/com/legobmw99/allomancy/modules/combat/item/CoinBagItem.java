@@ -31,14 +31,6 @@ public class CoinBagItem extends ProjectileWeaponItem {
         super(props.stacksTo(1).component(DataComponents.ENCHANTABLE, null));
     }
 
-    private static Ammo getAmmoFromItem(Item itemIn) {
-        return switch (BuiltInRegistries.ITEM.getKey(itemIn).getPath()) {
-            case "iron_nugget", "steel_nugget", "bronze_nugget", "copper_nugget", "nickel_nugget" -> Ammo.HEAVY;
-            case "bendalloy_nugget", "nicrosil_nugget", "electrum_nugget", "platinum_nugget" -> Ammo.MAGIC;
-            default -> Ammo.LIGHT;
-        };
-    }
-
     @Override
     public @NotNull Predicate<ItemStack> getAllSupportedProjectiles() {
         return NUGGETS;
@@ -54,7 +46,7 @@ public class CoinBagItem extends ProjectileWeaponItem {
         var data = AllomancerAttachment.get(player);
         if (!ammo.isEmpty() && data.isBurning(Metal.STEEL)) {
             if (world instanceof ServerLevel level) {
-                Ammo type = getAmmoFromItem(ammo.getItem());
+                AmmoType type = AmmoType.fromItem(ammo.getItem());
 
                 this.shoot(level, player, hand, weapon, List.of(ammo), type.velocity, type.inaccuracy,
                            data.isEnhanced(), null);
@@ -80,7 +72,7 @@ public class CoinBagItem extends ProjectileWeaponItem {
                                           ItemStack pAmmo,
                                           boolean pIsCrit) {
 
-        float dmg = getAmmoFromItem(pAmmo.getItem()).damage;
+        float dmg = AmmoType.fromItem(pAmmo.getItem()).damage;
         if (pIsCrit) {
             dmg *= 2.0F;
         }
@@ -105,20 +97,4 @@ public class CoinBagItem extends ProjectileWeaponItem {
                                       pInaccuracy);
     }
 
-    private enum Ammo {
-        HEAVY(5.0F, 2.25F, 2.5F),
-        MAGIC(5.5F, 4.0F, 1.0F),
-        LIGHT(4.0F, 4.0F, 1.0F);
-
-        final float damage;
-        final float velocity;
-        final float inaccuracy;
-
-        @SuppressWarnings("SameParameterValue")
-        Ammo(float damage, float velocity, float inaccuracy) {
-            this.damage = damage;
-            this.velocity = velocity;
-            this.inaccuracy = inaccuracy;
-        }
-    }
 }

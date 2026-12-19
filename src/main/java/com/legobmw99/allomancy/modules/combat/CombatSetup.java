@@ -8,11 +8,9 @@ import com.legobmw99.allomancy.modules.combat.item.ObsidianDaggerItem;
 import com.legobmw99.allomancy.util.AllomancyTags;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Util;
-import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.MobCategory;
@@ -35,8 +33,6 @@ import java.util.EnumMap;
 
 public final class CombatSetup {
 
-    public static final ResourceKey<DamageType> COIN_DAMAGE =
-            ResourceKey.create(Registries.DAMAGE_TYPE, Allomancy.id("coin"));
     public static final ResourceKey<EquipmentAsset> WOOL =
             ResourceKey.create(EquipmentAssets.ROOT_ID, Allomancy.id("wool"));
     public static final ResourceKey<EquipmentAsset> ALUMINUM =

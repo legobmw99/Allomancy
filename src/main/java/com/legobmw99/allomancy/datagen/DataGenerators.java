@@ -1,7 +1,7 @@
 package com.legobmw99.allomancy.datagen;
 
 import com.legobmw99.allomancy.Allomancy;
-import com.legobmw99.allomancy.modules.combat.CombatSetup;
+import com.legobmw99.allomancy.modules.combat.item.AmmoType;
 import com.legobmw99.allomancy.modules.extras.ExtrasSetup;
 import com.legobmw99.allomancy.modules.world.WorldSetup;
 import net.minecraft.core.registries.Registries;
@@ -17,6 +17,7 @@ import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -26,8 +27,10 @@ public final class DataGenerators {
     @SubscribeEvent
     public static void gatherDatapackEntries(final GatherDataRegistryEntriesEvent event) {
         event
-                .add(Registries.DAMAGE_TYPE,
-                     context -> context.register(CombatSetup.COIN_DAMAGE, new DamageType("allomancy.coin", 0.0f)))
+                .add(Registries.DAMAGE_TYPE, context -> Arrays
+                        .stream(AmmoType.values())
+                        .iterator()
+                        .forEachRemaining(d -> context.register(d.type, new DamageType("allomancy.coin", 0.0f))))
                 .add(Registries.FEATURE, WorldSetup::bootstrapFeature)
                 .add(Registries.PLACED_FEATURE, WorldSetup::bootstrapPlaced)
                 .add(Registries.BANNER_PATTERN, ExtrasSetup::bootstrapBanners)
