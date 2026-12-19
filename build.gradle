@@ -135,8 +135,9 @@ dependencies {
     implementation "maven.modrinth:jade:${jade_version}"
     // api "curse.maven:jade-324717:${jade_api}"
 
-    api "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
-    implementation "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    api "mezz.jei:jei-26.4-neoforge-api:${jei_version}" // TODO go back to basing on minecraft.version at some point
+    implementation "mezz.jei:jei-26.4-neoforge:${jei_version}"
+    implementation "net.mezzdev.config:mezz_config-26.4-neoforge:0.7.5" // TODO remove in the future
 
     localRuntime(testImplementation("net.neoforged:testframework:${neo_version}"))
 }
