@@ -39,13 +39,11 @@ public class BlocksTest {
                 .startSequence()
                 .thenExecute(() -> helper.setBlock(actualLeras, WorldSetup.LIQUID_LERASIUM.get()))
                 .thenIdle(20)
-                .thenExecute(() -> {
-                    BlockPos.betweenClosed(helper.getBounds()).forEach(toTest -> {
-                        if (!toTest.equals(actualLeras)) {
-                            helper.assertBlockNotPresent(WorldSetup.LIQUID_LERASIUM.get(), toTest);
-                        }
-                    });
-                })
+                .thenExecute(() -> BlockPos.betweenClosed(helper.getBounds()).forEach(toTest -> {
+                    if (!toTest.equals(actualLeras)) {
+                        helper.assertBlockNotPresent(WorldSetup.LIQUID_LERASIUM.get(), toTest);
+                    }
+                }))
                 .thenSucceed();
 
     }

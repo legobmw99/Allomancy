@@ -1,6 +1,5 @@
 package com.legobmw99.allomancy.datagen;
 
-import com.legobmw99.allomancy.Allomancy;
 import com.legobmw99.allomancy.api.enums.Metal;
 import com.legobmw99.allomancy.modules.combat.CombatSetup;
 import com.legobmw99.allomancy.modules.consumables.ConsumeSetup;
@@ -18,7 +17,7 @@ class Languages extends LanguageProvider {
 
 
     Languages(PackOutput gen) {
-        super(gen, Allomancy.MODID, "en_us");
+        super(gen, "en_us");
     }
 
     private static String getDisplayName(Metal mt) {
@@ -56,7 +55,7 @@ class Languages extends LanguageProvider {
         addBlock(ExtrasSetup.IRON_LEVER, "Iron Lever");
         add("block.allomancy.iron_activation.lore", "This item seems too heavy to activate by ordinary means");
         addBlock(WorldSetup.LIQUID_LERASIUM, "Concentrated Leras");
-        add("fluid_type.allomancy.lerasium", "Concentrated Leras");
+        add("fluid.allomancy.lerasium", "Concentrated Leras");
 
         addItem(ConsumeSetup.ALLOMANTIC_GRINDER, "Hand Grinder");
         addItem(ConsumeSetup.LERASIUM_NUGGET, "Lerasium Nugget");
@@ -76,7 +75,9 @@ class Languages extends LanguageProvider {
         add("allomancy.flake_storage.lore_single", "Contains %s");
         add("allomancy.flake_storage.lore_count", "Contains %s metals");
         add("allomancy.flake_storage.lore_inst", "Hold SHIFT to view");
-        add("death.attack.allomancy.coin", "%1$s was perforated by coins from %2$s");
+        add("death.attack.allomancy.coin.heavy", "%1$s was perforated by coins from %2$s");
+        add("death.attack.allomancy.coin.light", "%1$s was shredded by coins from %2$s");
+        add("death.attack.allomancy.coin.magic", "%1$s was pierced by coins from %2$s");
 
         for (Metal mt : Metal.values()) {
             add("metals." + mt.getName(), getDisplayName(mt));

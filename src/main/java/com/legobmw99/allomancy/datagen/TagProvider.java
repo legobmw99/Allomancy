@@ -3,6 +3,7 @@ package com.legobmw99.allomancy.datagen;
 import com.legobmw99.allomancy.Allomancy;
 import com.legobmw99.allomancy.api.enums.Metal;
 import com.legobmw99.allomancy.modules.combat.CombatSetup;
+import com.legobmw99.allomancy.modules.combat.item.AmmoType;
 import com.legobmw99.allomancy.modules.extras.ExtrasSetup;
 import com.legobmw99.allomancy.modules.world.WorldSetup;
 import com.legobmw99.allomancy.util.AllomancyTags;
@@ -17,8 +18,8 @@ import net.minecraft.world.entity.EntityTypeIds;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.common.data.BlockTagCopyingItemTagProvider;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
+import net.neoforged.neoforge.common.data.ItemTagsProvider;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 import java.util.Arrays;
@@ -28,7 +29,7 @@ public final class TagProvider {
 
     public static class EntityTypes extends EntityTypeTagsProvider {
         public EntityTypes(PackOutput output, CompletableFuture<HolderLookup.Provider> provider) {
-            super(output, provider, Allomancy.MODID);
+            super(output, provider);
         }
 
         @Override
@@ -53,7 +54,7 @@ public final class TagProvider {
 
     public static class Structures extends StructureTagsProvider {
         public Structures(PackOutput output, CompletableFuture<HolderLookup.Provider> provider) {
-            super(output, provider, Allomancy.MODID);
+            super(output, provider);
         }
 
         @Override
@@ -63,12 +64,10 @@ public final class TagProvider {
     }
 
 
-    static class Items extends BlockTagCopyingItemTagProvider {
+    static class Items extends ItemTagsProvider {
 
-        Items(PackOutput gen,
-              CompletableFuture<HolderLookup.Provider> lookupProvider,
-              CompletableFuture<TagsProvider.TagLookup<Block>> blockTagProvider) {
-            super(gen, lookupProvider, blockTagProvider, Allomancy.MODID);
+        Items(PackOutput gen, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+            super(gen, lookupProvider);
         }
 
 
@@ -149,7 +148,7 @@ public final class TagProvider {
     static class Blocks extends BlockTagsProvider {
 
         Blocks(PackOutput gen, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-            super(gen, lookupProvider, Allomancy.MODID);
+            super(gen, lookupProvider);
         }
 
         @Override
@@ -219,7 +218,7 @@ public final class TagProvider {
     static class Banners extends BannerPatternTagsProvider {
 
         Banners(PackOutput pGenerator, CompletableFuture<HolderLookup.Provider> registries) {
-            super(pGenerator, registries, Allomancy.MODID);
+            super(pGenerator, registries);
         }
 
         @Override
@@ -234,7 +233,7 @@ public final class TagProvider {
 
     public static class Biomes extends BiomeTagsProvider {
         public Biomes(PackOutput output, CompletableFuture<HolderLookup.Provider> provider) {
-            super(output, provider, Allomancy.MODID);
+            super(output, provider);
         }
 
         @Override
@@ -245,20 +244,23 @@ public final class TagProvider {
 
     static class DamageTypes extends DamageTypeTagsProvider {
         DamageTypes(PackOutput out, CompletableFuture<HolderLookup.Provider> lookup) {
-            super(out, lookup, Allomancy.MODID);
+            super(out, lookup);
         }
 
         @Override
         protected void addTags(HolderLookup.Provider lookup) {
-            tag(DamageTypeTags.IS_PROJECTILE).add(CombatSetup.COIN_DAMAGE);
-            tag(Tags.DamageTypes.IS_MAGIC).add(CombatSetup.COIN_DAMAGE);
-            tag(AllomancyTags.IS_COIN_HIT).add(CombatSetup.COIN_DAMAGE);
+            for (var coin : AmmoType.values()) {
+                tag(DamageTypeTags.IS_PROJECTILE).add(coin.type);
+                tag(Tags.DamageTypes.IS_MAGIC).add(coin.type);
+                tag(AllomancyTags.IS_COIN_HIT).add(coin.type);
+            }
+            tag(DamageTypeTags.BYPASSES_COOLDOWN).add(AmmoType.MAGIC.type);
         }
     }
 
     static class Fluids extends FluidTagsProvider {
         Fluids(PackOutput out, CompletableFuture<HolderLookup.Provider> lookup) {
-            super(out, lookup, Allomancy.MODID);
+            super(out, lookup);
         }
 
         @Override

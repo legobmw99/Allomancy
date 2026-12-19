@@ -34,11 +34,11 @@ public class AllomancyTestHelper extends ExtendedGameTestHelper {
         super(info);
     }
 
-    public InteractionResult useItem(ServerPlayer player, ItemLike item) {
+    public static InteractionResult useItem(ServerPlayer player, ItemLike item) {
         return useItem(player, new ItemStack(item));
     }
 
-    public InteractionResult useItem(ServerPlayer player, ItemStack stack) {
+    public static InteractionResult useItem(ServerPlayer player, ItemStack stack) {
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         return player.gameMode.useItem(player, player.level(), player.getItemInHand(InteractionHand.MAIN_HAND),
                                        InteractionHand.MAIN_HAND);

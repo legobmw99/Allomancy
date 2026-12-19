@@ -39,7 +39,7 @@ final class Recipes extends RecipeProvider {
 
     private final HolderGetter<Item> items;
 
-    protected Recipes(BootstrapContext<Recipe<?>> recipeOutput, BootstrapContext<Advancement> advancementOutput) {
+    Recipes(BootstrapContext<Recipe<?>> recipeOutput, BootstrapContext<Advancement> advancementOutput) {
         super(recipeOutput, advancementOutput);
         this.items = recipeOutput.lookup(Registries.ITEM);
 
@@ -47,11 +47,11 @@ final class Recipes extends RecipeProvider {
         add('g', AllomancyTags.INGOT_TAGS.get(Metal.GOLD.getIndex()));
         add('s', Items.STICK);
         add('S', ItemTags.WOODEN_SLABS);
-        add('G', Tags.Items.GLASS_BLOCKS_COLORLESS);
+        add('G', Tags.BlockItems.GLASS_BLOCKS_COLORLESS.item());
         add('I', AllomancyTags.STORAGE_BLOCK_ITEM_TAGS.get(Metal.IRON.getIndex()));
         add('W', Items.WOOL.gray());
-        add('O', Tags.Items.OBSIDIANS);
-        add('C', Tags.Items.COBBLESTONES);
+        add('O', Tags.BlockItems.OBSIDIANS.item());
+        add('C', Tags.BlockItems.COBBLESTONES.item());
         add('A', AllomancyTags.INGOT_TAGS.get(Metal.ALUMINUM.getIndex()));
         add('B', AllomancyTags.STORAGE_BLOCK_ITEM_TAGS.get(Metal.BRONZE.getIndex()));
         add('b', AllomancyTags.INGOT_TAGS.get(Metal.BRONZE.getIndex()));
@@ -327,7 +327,7 @@ final class Recipes extends RecipeProvider {
 
         Allomancy.LOGGER.debug("Creating Special Recipe for Vial Filling");
         SpecialRecipeBuilder
-                .special(() -> new VialItemRecipe(Ingredient.of(ConsumeSetup.VIAL)))
+                .special(() -> new VialItemRecipe(Ingredient.of(ConsumeSetup.VIAL.asItem())))
                 .save(consumer, "allomancy:vial_filling_recipe");
 
         Allomancy.LOGGER.debug("Creating Special Recipe for Lerasium investing");

@@ -11,7 +11,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -143,8 +142,8 @@ public final class Physical {
      * Three helper functions for working with Vec3s
      */
     private static Vec3 clamp(Vec3 value, Vec3 min, Vec3 max) {
-        return new Vec3(Mth.clamp(value.x, min.x, max.x), Mth.clamp(value.y, min.y, max.y),
-                        Mth.clamp(value.z, min.z, max.z));
+        return new Vec3(Math.clamp(value.x, min.x, max.x), Math.clamp(value.y, min.y, max.y),
+                        Math.clamp(value.z, min.z, max.z));
     }
 
     private static Vec3 abs(Vec3 vec) {
@@ -253,10 +252,13 @@ public final class Physical {
         add(Blocks.HEAVY_CORE);
 
 
-        WoodType.values().forEach(wt -> {
+        for (var wt : new WoodType[]{WoodType.ACACIA, WoodType.BAMBOO, WoodType.BIRCH, WoodType.CHERRY,
+                                     WoodType.CRIMSON, WoodType.DARK_OAK, WoodType.JUNGLE, WoodType.MANGROVE,
+                                     WoodType.OAK, WoodType.PALE_OAK, WoodType.POPLAR, WoodType.SPRUCE,
+                                     WoodType.WARPED}) {
             add("minecraft:" + wt.name() + "_hanging_sign");
             add("minecraft:" + wt.name() + "_wall_hanging_sign");
-        });
+        }
 
 
         add(ConsumeSetup.VIAL);
@@ -287,7 +289,7 @@ public final class Physical {
     }
 
     private static void add(String s) {
-        Allomancy.LOGGER.info("Adding {} to the default whitelist!", s);
+        Allomancy.LOGGER.debug("Adding {} to the default whitelist!", s);
         defaultSet.add(s);
     }
 

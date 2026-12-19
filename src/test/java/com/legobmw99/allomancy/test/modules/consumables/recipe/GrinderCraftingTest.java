@@ -73,7 +73,7 @@ public class GrinderCraftingTest {
 
         add.accept(new CallbackTest("crafting_breaks_grinder", helper -> {
             var ingot = getIngotItem(0);
-            var flake = WorldSetup.FLAKES.get(0).get();
+            var flake = WorldSetup.FLAKES.getFirst().get();
 
             var grinder = new ItemStackTemplate(ConsumeSetup.ALLOMANTIC_GRINDER, 1, DataComponentPatch
                     .builder()

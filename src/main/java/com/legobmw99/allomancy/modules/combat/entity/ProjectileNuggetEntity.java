@@ -1,6 +1,7 @@
 package com.legobmw99.allomancy.modules.combat.entity;
 
 import com.legobmw99.allomancy.modules.combat.CombatSetup;
+import com.legobmw99.allomancy.modules.combat.item.AmmoType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -84,7 +85,8 @@ public class ProjectileNuggetEntity extends ThrowableItemProjectile implements I
                                         .level()
                                         .registryAccess()
                                         .lookupOrThrow(Registries.DAMAGE_TYPE)
-                                        .getOrThrow(CombatSetup.COIN_DAMAGE), this, this.getOwner());
+                                        .getOrThrow(AmmoType.fromItem(getItem().getItem()).type), this,
+                                this.getOwner());
     }
 
     public ItemStack getItem() {

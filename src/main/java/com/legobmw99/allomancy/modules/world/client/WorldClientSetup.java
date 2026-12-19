@@ -7,7 +7,7 @@ import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 
 public final class WorldClientSetup {
@@ -19,20 +19,21 @@ public final class WorldClientSetup {
     }
 
     private static void onRegisterFluidModels(RegisterFluidModelsEvent event) {
-        event.register(new FluidModel.Unbaked(new Material(Identifier.withDefaultNamespace("block/water_still")),
+        event.register(WorldSetup.LERASIUM_FLUID.get(),
+                       new FluidModel.Unbaked(new Material(Identifier.withDefaultNamespace("block/water_still")),
                                               new Material(Identifier.withDefaultNamespace("block/water_flow")),
                                               new Material(Identifier.withDefaultNamespace("block/water_overlay")),
-                                              _ -> 0xFFD3E9FF), WorldSetup.LERASIUM_FLUID.get());
+                                              _ -> 0xFFD3E9FF));
 
     }
 
     private static void registerClientExtensions(RegisterClientExtensionsEvent event) {
-        event.registerFluidType(new IClientFluidTypeExtensions() {
+        event.registerFluid(new IClientFluidExtensions() {
             @Override
             public Identifier getRenderOverlayTexture(Minecraft mc) {
                 return Identifier.withDefaultNamespace("textures/misc/underwater.png");
             }
-        }, WorldSetup.LERAS_TYPE.get());
+        }, WorldSetup.LERASIUM_FLUID);
     }
 
 

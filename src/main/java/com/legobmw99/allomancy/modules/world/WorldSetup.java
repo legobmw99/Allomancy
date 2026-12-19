@@ -22,22 +22,16 @@ import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.random.WeightedList;
-import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
-import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -65,15 +59,11 @@ import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.common.world.BiomeModifier;
 import net.neoforged.neoforge.common.world.BiomeModifiers;
-import net.neoforged.neoforge.fluids.BaseFlowingFluid;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.*;
 
 import java.util.ArrayList;
@@ -86,76 +76,12 @@ public final class WorldSetup {
 
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Allomancy.MODID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Allomancy.MODID);
-    private static final DeferredRegister<FluidType> FLUID_TYPES =
-            DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, Allomancy.MODID);
+
     private static final DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(Registries.FLUID, Allomancy.MODID);
 
 
-    public static final Supplier<FluidType> LERAS_TYPE = FLUID_TYPES.register("lerasium", () -> new FluidType(
-            FluidType.Properties
-                    .create()
-                    .canConvertToSource(false)
-                    .lightLevel(14)
-                    .fallDistanceModifier(0)
-                    .canHydrate(false)
-                    .canSwim(false)
-                    .supportsBoating(false)
-                    .canDrown(false)
-                    .rarity(Rarity.EPIC)
-                    .pathType(PathType.LAVA)) {
-        @Override
-        public boolean move(LivingEntity entity, Vec3 movementVector, double gravity) {
-
-            // based on LivingEntity#travelInWater
-            boolean isFalling = entity.getDeltaMovement().y <= 0.0;
-            double oldY = entity.getY();
-
-            float slowDown = entity.isSprinting() ? 0.9F : 0.8F;
-            float speed = 0.02F;
-            float waterWalker = (float) entity.getAttributeValue(Attributes.WATER_MOVEMENT_EFFICIENCY);
-            if (!entity.onGround()) {
-                waterWalker *= 0.5F;
-            }
-
-            if (waterWalker > 0.0F) {
-                slowDown += (0.54600006F - slowDown) * waterWalker;
-                speed += (entity.getSpeed() - speed) * waterWalker;
-            }
-
-            if (entity.hasEffect(MobEffects.DOLPHINS_GRACE)) {
-                slowDown = 0.96F;
-            }
-
-            speed *= (float) entity.getAttributeValue(net.neoforged.neoforge.common.NeoForgeMod.SWIM_SPEED);
-            entity.moveRelative(speed, movementVector);
-            entity.move(MoverType.SELF, entity.getDeltaMovement());
-            Vec3 movement = entity.getDeltaMovement();
-            if (entity.horizontalCollision && entity.onClimbable()) {
-                movement = new Vec3(movement.x, 0.2, movement.z);
-            }
-
-            movement = movement.multiply(slowDown, 0.8F, slowDown);
-            entity.setDeltaMovement(entity.getFluidFallingAdjustedMovement(gravity, isFalling, movement));
-            Vec3 movement2 = entity.getDeltaMovement();
-            if (entity.horizontalCollision &&
-                entity.isFree(movement2.x, movement2.y + 0.6F - entity.getY() + oldY, movement2.z)) {
-                entity.setDeltaMovement(movement2.x, 0.3F, movement2.z);
-            }
-
-            return true;
-
-        }
-    });
-
-    private static BaseFlowingFluid.Properties makeProps() {
-        return new BaseFlowingFluid.Properties(LERAS_TYPE, LERASIUM_FLUID, LERASIUM_FLUID)
-                .block(LIQUID_LERASIUM)
-                .explosionResistance(100)
-                .levelDecreasePerBlock(8);
-    }
-
     public static final DeferredHolder<Fluid, FlowingFluid> LERASIUM_FLUID =
-            FLUIDS.register("lerasium", () -> new LerasiumFluid(makeProps()));
+            FLUIDS.register("lerasium", LerasiumFluid::new);
 
 
     public static final DeferredBlock<LiquidBlock> LIQUID_LERASIUM =
@@ -168,8 +94,7 @@ public final class WorldSetup {
                                          .pushReaction(PushReaction.POPPED)
                                          .noLootTable()
                                          .lightLevel((_) -> 14)
-                                         .liquid()
-                                         .sound(SoundType.EMPTY));
+                                         .liquid());
 
 
     public record OreConfig(String name, int size, int placementCount, int minHeight, int maxHeight, int index,
@@ -308,7 +233,6 @@ public final class WorldSetup {
         BLOCKS.register(bus);
         ITEMS.register(bus);
         GLM.register(bus);
-        FLUID_TYPES.register(bus);
         FLUIDS.register(bus);
         RECIPES.register(bus);
         RECIPE_TYPES.register(bus);

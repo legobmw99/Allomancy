@@ -1,7 +1,7 @@
 package com.legobmw99.allomancy.datagen;
 
 import com.legobmw99.allomancy.Allomancy;
-import com.legobmw99.allomancy.modules.combat.CombatSetup;
+import com.legobmw99.allomancy.modules.combat.item.AmmoType;
 import com.legobmw99.allomancy.modules.extras.ExtrasSetup;
 import com.legobmw99.allomancy.modules.world.WorldSetup;
 import net.minecraft.core.registries.Registries;
@@ -17,6 +17,7 @@ import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -26,8 +27,11 @@ public final class DataGenerators {
     @SubscribeEvent
     public static void gatherDatapackEntries(final GatherDataRegistryEntriesEvent event) {
         event
-                .add(Registries.DAMAGE_TYPE,
-                     context -> context.register(CombatSetup.COIN_DAMAGE, new DamageType("allomancy.coin", 0.0f)))
+                .add(Registries.DAMAGE_TYPE, context -> Arrays
+                        .stream(AmmoType.values())
+                        .iterator()
+                        .forEachRemaining(d -> context.register(d.type, new DamageType(
+                                "allomancy.coin." + d.getSerializedName(), 0.0f))))
                 .add(Registries.FEATURE, WorldSetup::bootstrapFeature)
                 .add(Registries.PLACED_FEATURE, WorldSetup::bootstrapPlaced)
                 .add(Registries.BANNER_PATTERN, ExtrasSetup::bootstrapBanners)
@@ -50,20 +54,21 @@ public final class DataGenerators {
     @SubscribeEvent
     public static void gatherData(final GatherDataEvent.Client event) {
 
-        event.createProvider(Languages::new);
-        event.createProvider(ModelFiles::new);
-        event.createProvider(EquipmentAssets::new);
-        event.createProvider(ParticleDescriptions::new);
+        event.addProvider(Languages::new);
+        event.addProvider(ModelFiles::new);
+        event.addProvider(EquipmentAssets::new);
+        event.addProvider(ParticleDescriptions::new);
 
-        event.createProvider(LootModifiers::new);
+        event.addProvider(LootModifiers::new);
 
-        event.createBlockAndItemTags(TagProvider.Blocks::new, TagProvider.Items::new);
-        event.createProvider(TagProvider.Biomes::new);
-        event.createProvider(TagProvider.DamageTypes::new);
-        event.createProvider(TagProvider.Structures::new);
-        event.createProvider(TagProvider.Banners::new);
-        event.createProvider(TagProvider.EntityTypes::new);
-        event.createProvider(TagProvider.Fluids::new);
+        event.addProvider(TagProvider.Blocks::new);
+        event.addProvider(TagProvider.Items::new);
+        event.addProvider(TagProvider.Biomes::new);
+        event.addProvider(TagProvider.DamageTypes::new);
+        event.addProvider(TagProvider.Structures::new);
+        event.addProvider(TagProvider.Banners::new);
+        event.addProvider(TagProvider.EntityTypes::new);
+        event.addProvider(TagProvider.Fluids::new);
     }
 
     private DataGenerators() {}

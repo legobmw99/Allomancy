@@ -270,18 +270,13 @@ public class PassivePowerTest {
 
         var player2 = helper.makeTickingPlayer();
 
-        helper.startSequence().thenExecute(() -> {
-            data.setBurning(Metal.CADMIUM, true);
-
-        }).thenExecuteAfter(1, () -> {
-            data.setBurning(Metal.CADMIUM, false);
-
-        }).thenExecuteAfter(1, () -> {
-            data.setBurning(Metal.BENDALLOY, true);
-
-        }).thenExecuteAfter(1, () -> {
-            helper.assertPlayerHasAdvancement(player2, Allomancy.id("main/time_warp"));
-        }).thenSucceed();
+        helper
+                .startSequence()
+                .thenExecute(() -> data.setBurning(Metal.CADMIUM, true))
+                .thenExecuteAfter(1, () -> data.setBurning(Metal.CADMIUM, false))
+                .thenExecuteAfter(1, () -> data.setBurning(Metal.BENDALLOY, true))
+                .thenExecuteAfter(1, () -> helper.assertPlayerHasAdvancement(player2, Allomancy.id("main/time_warp")))
+                .thenSucceed();
     }
 
     @GameTest(batch = "bendalloy_self")
@@ -293,10 +288,8 @@ public class PassivePowerTest {
 
         data.setBurning(Metal.BENDALLOY, true);
 
-        helper.succeedOnTickWhen(1, () -> {
-            helper.assertMobEffectPresent(player, MobEffects.HASTE,
-                                          Component.literal("Bendalloy didn't grant haste"));
-        });
+        helper.succeedOnTickWhen(1, () -> helper.assertMobEffectPresent(player, MobEffects.HASTE, Component.literal(
+                "Bendalloy didn't grant haste")));
     }
 
     @GameTest(batch = "cadmium_bendalloy")

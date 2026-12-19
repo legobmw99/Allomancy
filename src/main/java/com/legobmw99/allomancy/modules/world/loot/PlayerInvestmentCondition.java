@@ -4,13 +4,12 @@ import com.legobmw99.allomancy.api.enums.Metal;
 import com.legobmw99.allomancy.modules.powers.data.AllomancerAttachment;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-
-import java.util.Set;
+import org.jspecify.annotations.Nullable;
 
 public record PlayerInvestmentCondition(Metal power) implements LootItemCondition {
 
@@ -18,11 +17,6 @@ public record PlayerInvestmentCondition(Metal power) implements LootItemConditio
             .group(Metal.CODEC.fieldOf("power").forGetter(PlayerInvestmentCondition::power))
             .apply(instance, PlayerInvestmentCondition::new));
 
-
-    @Override
-    public Set<ContextKey<?>> getReferencedContextParams() {
-        return Set.of(LootContextParams.THIS_ENTITY, LootContextParams.ATTACKING_ENTITY);
-    }
 
     @Override
     public boolean test(LootContext lootContext) {
@@ -39,6 +33,16 @@ public record PlayerInvestmentCondition(Metal power) implements LootItemConditio
     @Override
     public MapCodec<? extends LootItemCondition> codec() {
         return CODEC;
+    }
+
+    @Override
+    public @Nullable Boolean constantValue(ConstantConditionEvaluationContext constantConditionEvaluationContext) {
+        return null;
+    }
+
+    @Override
+    public void validate(ValidationContext validationContext) {
+
     }
 
     public static class Builder implements LootItemCondition.Builder {

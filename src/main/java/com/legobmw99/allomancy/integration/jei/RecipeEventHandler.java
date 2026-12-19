@@ -22,7 +22,7 @@ final class RecipeEventHandler {
     public static List<RecipeHolder<InvestingRecipe>> recipes = null;
 
     @SubscribeEvent
-    public static void onRecipesRecieved(final RecipesReceivedEvent event) {
+    public static void onRecipesReceived(final RecipesReceivedEvent event) {
         recipes = event.getRecipeMap().byType(WorldSetup.INVESTING_RECIPE.get()).stream().toList();
     }
 

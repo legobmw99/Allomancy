@@ -4,19 +4,18 @@ import com.legobmw99.allomancy.Allomancy;
 import com.legobmw99.allomancy.api.enums.Metal;
 import com.legobmw99.allomancy.modules.powers.PowersConfig;
 import com.legobmw99.allomancy.modules.powers.data.AllomancerAttachment;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.client.gui.GuiLayer;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
+import net.neoforged.neoforge.client.gui.HudLayer;
 
 import java.awt.*;
 
-public final class MetalOverlay implements GuiLayer {
+public final class MetalOverlay implements HudLayer {
 
     private static final Identifier METER_TEXTURE = Allomancy.id("textures/gui/overlay/meter.png");
     private static final int OUTLINE_COLOR = ARGB.color(0x55 + 0x10, 0x55 + 0x10, 0x55 + 0x10);
@@ -35,7 +34,7 @@ public final class MetalOverlay implements GuiLayer {
 
     private MetalOverlay() {}
 
-    public static void registerGUI(final RegisterGuiLayersEvent evt) {
+    public static void registerGUI(final RegisterHudLayersEvent evt) {
         evt.registerAboveAll(Allomancy.id("metal_display"), new MetalOverlay());
     }
 
@@ -46,13 +45,13 @@ public final class MetalOverlay implements GuiLayer {
                              float vOffset,
                              int uWidth,
                              int vHeight) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, METER_TEXTURE, x, y, uOffset, vOffset, uWidth, vHeight, uWidth,
-                      vHeight, 128, 128);
+        graphics.blit(GuiPipeline.TEXTURED, METER_TEXTURE, x, y, uOffset, vOffset, uWidth, vHeight, uWidth, vHeight,
+                      128, 128);
     }
 
 
     @Override
-    public void render(GuiGraphicsExtractor gui, DeltaTracker deltaTracker) {
+    public void render(GuiGraphicsExtractor gui) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
 

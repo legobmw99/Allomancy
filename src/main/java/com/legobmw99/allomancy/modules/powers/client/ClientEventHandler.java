@@ -16,8 +16,6 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
-import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -35,8 +33,6 @@ import static com.legobmw99.allomancy.modules.consumables.ConsumeSetup.FLAKE_STO
 @EventBusSubscriber(modid = Allomancy.MODID, value = Dist.CLIENT)
 public final class ClientEventHandler {
     private static final Tracking tracking = new Tracking();
-
-    private static final List<Rendering.Line> metalLines = new ArrayList<>(); // 3 wide
 
     private static final int IRON_STEEL_LINE_COLOR = ARGB.colorFromFloat(0.6f, 0.0F, 0.6F, 1.0F);
     private static final int BRONZE_LINE_COLOR = ARGB.colorFromFloat(0.6f, 0.7F, 0.15F, 0.15F);
@@ -95,53 +91,47 @@ public final class ClientEventHandler {
         }
     }
 
-    private static final ContextKey<Vec3> ALLOMANCY_SOURCE = new ContextKey<>(Allomancy.id("source_ctx"));
 
     @SubscribeEvent
     public static void onExtractLevelRenderState(final ExtractLevelRenderStateEvent event) {
         Minecraft mc = Minecraft.getInstance();
 
         float partialTicks = event.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        Vec3 source = mc.player.getPosition(partialTicks);
+        Vec3 offset = mc.player.getPosition(partialTicks);
         if (mc.options.getCameraType().isFirstPerson()) {
             // get a point slightly in front of the player
-            source = source.add(mc.player.getViewVector(partialTicks));
+            offset = offset.add(mc.player.getViewVector(partialTicks));
         } else {
             // get the chest
-            source = source.add(0, mc.player.getEyeHeight() / 3 * 2, 0);
+            offset = offset.add(0, mc.player.getEyeHeight() / 3 * 2, 0);
         }
+        event.getRenderState().setRenderData(Rendering.SOURCE_CTX, offset);
 
-        event.getRenderState().setRenderData(ALLOMANCY_SOURCE, source);
-    }
 
-    // TODO(someday): split using ExtractLevelRenderStateEvent, c.f. https://github.com/neoforged/NeoForge/pull/2648
-    //  https://neoforged.net/news/21.9release/#level-rendering-changes
-    @SubscribeEvent
-    public static void onRenderLevelStage(final RenderLevelStageEvent.AfterWeather event) {
-        Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
         if (player == null || !player.isAlive()) {
+            event.getRenderState().setRenderData(Rendering.LINES_CTX, List.of());
             return;
         }
         var data = AllomancerAttachment.get(player);
 
-
         if (data.isUninvested()) {
+            event.getRenderState().setRenderData(Rendering.LINES_CTX, List.of());
             return;
         }
 
-        metalLines.clear();
+        List<Rendering.Line> metalLines = new ArrayList<>();
 
         /*********************************************
          * IRON AND STEEL LINES                      *
          *********************************************/
         if ((data.isBurning(Metal.IRON) || data.isBurning(Metal.STEEL))) {
             tracking.forEachMetallicEntity(
-                    entity -> metalLines.add(new Rendering.Line(entity.position(), IRON_STEEL_LINE_COLOR, 4.5f)));
+                    entity -> metalLines.add(new Rendering.Line(entity, IRON_STEEL_LINE_COLOR, 4.5f)));
 
             tracking.forEachMetalBlob(blob -> metalLines.add(
                     new Rendering.Line(blob.getCenter(), IRON_STEEL_LINE_COLOR,
-                                       Mth.clamp(0.3F + blob.size() * 0.4F, 0.5F, 7.5F))));
+                                       Math.clamp(0.3F + blob.size() * 0.4F, 0.5F, 7.5F))));
         }
 
         /*********************************************
@@ -149,11 +139,11 @@ public final class ClientEventHandler {
          *********************************************/
         GlobalPos seeking = data.getSpecialSeekingLoc();
         if (seeking != null && player.level().dimension() == seeking.dimension()) {
-            metalLines.add(new Rendering.Line(Vec3.atCenterOf(seeking.pos()), BRONZE_LINE_COLOR, 7.0F));
+            metalLines.add(new Rendering.Line(seeking.pos(), BRONZE_LINE_COLOR, 7.0F));
         }
         if ((data.isBurning(Metal.BRONZE) && (data.isEnhanced() || !data.isBurning(Metal.COPPER)))) {
-            tracking.forEachSeeked(playerEntity -> metalLines.add(
-                    new Rendering.Line(playerEntity.position(), BRONZE_LINE_COLOR, 5.0F)));
+            tracking.forEachSeeked(
+                    playerEntity -> metalLines.add(new Rendering.Line(playerEntity, BRONZE_LINE_COLOR, 5.0F)));
         }
 
         /*********************************************
@@ -162,7 +152,7 @@ public final class ClientEventHandler {
         if (data.isBurning(Metal.GOLD)) {
             player.getLastDeathLocation().ifPresent(death -> {
                 if (player.level().dimension() == death.dimension()) {
-                    metalLines.add(new Rendering.Line(Vec3.atCenterOf(death.pos()), GOLD_LINE_COLOR, 3.0F));
+                    metalLines.add(new Rendering.Line(death.pos(), GOLD_LINE_COLOR, 3.0F));
                 }
             });
         }
@@ -172,25 +162,22 @@ public final class ClientEventHandler {
                 var globalSpawn = player.level().getLevelData().getRespawnData().globalPos();
 
                 if (player.level().dimension() == globalSpawn.dimension()) {
-                    metalLines.add(new Rendering.Line(Vec3.atCenterOf(globalSpawn.pos()), ELECTRUM_LINE_COLOR, 3.0F));
+                    metalLines.add(new Rendering.Line(globalSpawn.pos(), ELECTRUM_LINE_COLOR, 3.0F));
                 }
             } else if (player.level().dimension() == spawn.dimension()) {
-                metalLines.add(new Rendering.Line(Vec3.atCenterOf(spawn.pos()), ELECTRUM_LINE_COLOR, 3.0F));
+                metalLines.add(new Rendering.Line(spawn.pos(), ELECTRUM_LINE_COLOR, 3.0F));
             }
         }
 
+        event.getRenderState().setRenderData(Rendering.LINES_CTX, metalLines);
+    }
 
-        Vec3 source = event.getLevelRenderState().getRenderDataOrThrow(ALLOMANCY_SOURCE);
 
-        var stack = event.getPoseStack();
-        stack.pushPose();
-        // TODO(someday): also account for view bobbing, FOV
-        //  See GameRenderer#bobView
-        Vec3 view = event.getLevelRenderState().cameraRenderState.pos.reverse();
-        stack.translate(view);
-        Rendering.drawMetalLines(event.getRenderPass(), stack, source, metalLines);
-
-        stack.popPose();
+    // I'd prefer to use onSubmitGeometry, but that has issues with the new Improved Transparency and allowing me
+    // to show over blocks
+    @SubscribeEvent
+    public static void onRenderLevelStage(final RenderLevelStageEvent.AfterLevel event) {
+        Rendering.renderToMainTarget(event.getModelViewMatrix(), event.getLevelRenderState());
     }
 
     @SubscribeEvent

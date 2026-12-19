@@ -15,6 +15,7 @@ import com.legobmw99.allomancy.modules.world.WorldSetup;
 import com.legobmw99.allomancy.util.AllomancyTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
@@ -31,7 +32,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gamerules.GameRules;
-import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.loading.FMLEnvironment;
@@ -276,10 +277,22 @@ public final class CommonEventHandler {
                     data.setSpecialSeekingLoc(blockpos, curPlayer.level().dimension());
                     syncRequired = true;
                 }
-            } else if (level.isLoaded(seeking.pos())) {
-                BlockPos raised = level.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, seeking.pos()).below(18);
-                if (raised != seeking.pos()) {
-                    data.setSpecialSeekingLoc(raised, seeking.dimension());
+            } else if (level.isLoaded(seeking.pos()) && seeking.pos().getY() == 0) {
+                int sectionX = SectionPos.blockToSectionCoord(seeking.pos().getX());
+                int sectionZ = SectionPos.blockToSectionCoord(seeking.pos().getZ());
+                var structureRegistry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+
+                StructureStart start = null;
+                for (StructureStart candidate : level
+                        .structureManager()
+                        .startsForStructure(sectionX, sectionZ, structure -> structureRegistry
+                                .wrapAsHolder(structure)
+                                .is(AllomancyTags.SEEKABLE))) {
+                    start = candidate;
+                    break;
+                }
+                if (start != null) {
+                    data.setSpecialSeekingLoc(start.getBoundingBox().getCenter().below(8), seeking.dimension());
                     syncRequired = true;
                 }
             }
